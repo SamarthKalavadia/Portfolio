@@ -35,7 +35,19 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     gsap.ticker.add(updateTicker);
     gsap.ticker.lagSmoothing(0);
 
+    // Ensure ScrollTrigger recalculates all pin spacers after Lenis and fonts settle
+    const refreshId = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        ScrollTrigger.refresh();
+      });
+    }
+
     return () => {
+      cancelAnimationFrame(refreshId);
       gsap.ticker.remove(updateTicker);
       lenis.destroy();
       lenisRef.current = null;

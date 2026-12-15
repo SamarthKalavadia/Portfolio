@@ -26,7 +26,7 @@ export default function Hero() {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion) return;
 
-    const { gsap, ScrollTrigger } = getGSAP();
+    const { gsap } = getGSAP();
 
     const heroEl = heroRef.current;
     const textEl = textContentRef.current;
@@ -35,45 +35,55 @@ export default function Hero() {
 
     if (!heroEl || !textEl) return;
 
-    // Scrubbed hero animation on scroll
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: heroEl,
-        start: "top top",
-        end: "bottom top",
-        scrub: 1.2,
-      },
-    });
-
-    tl.to(textEl, {
-      y: -100,
-      opacity: 0.15,
-      scale: 0.96,
-      ease: "power1.out",
-    }, 0);
-
-    if (badgesEl) {
-      tl.to(badgesEl, {
-        y: -160,
-        opacity: 0,
-        ease: "power1.out",
-      }, 0);
-    }
-
-    if (scrollEl) {
-      tl.to(scrollEl, {
-        opacity: 0,
-        y: -30,
-        ease: "power1.out",
-      }, 0);
-    }
-
-    return () => {
-      tl.kill();
-      ScrollTrigger.getAll().forEach((st) => {
-        if (st.vars.trigger === heroEl) st.kill();
+    const ctx = gsap.context(() => {
+      // Scrubbed hero animation on scroll
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: heroEl,
+          start: "top top",
+          end: "bottom top",
+          scrub: 1.2,
+          invalidateOnRefresh: true,
+        },
       });
-    };
+
+      tl.to(
+        textEl,
+        {
+          y: -100,
+          opacity: 0.15,
+          scale: 0.96,
+          ease: "power1.out",
+        },
+        0
+      );
+
+      if (badgesEl) {
+        tl.to(
+          badgesEl,
+          {
+            y: -160,
+            opacity: 0,
+            ease: "power1.out",
+          },
+          0
+        );
+      }
+
+      if (scrollEl) {
+        tl.to(
+          scrollEl,
+          {
+            opacity: 0,
+            y: -30,
+            ease: "power1.out",
+          },
+          0
+        );
+      }
+    }, heroRef);
+
+    return () => ctx.revert();
   }, []);
 
   const scrollToSection = (id: string) => {

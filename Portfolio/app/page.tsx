@@ -27,7 +27,7 @@ export default function Home() {
   };
 
   return (
-    <div className="relative w-full flex flex-col bg-background">
+    <div className="relative w-full bg-background">
       {/* 1. Hero Section with 3D Canvas & Scrubbed Scroll */}
       <Hero />
 

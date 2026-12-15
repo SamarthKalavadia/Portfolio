@@ -80,7 +80,7 @@ export default function RootLayout({
         {/* Smooth scroll provider integrating Lenis & GSAP ScrollTrigger */}
         <SmoothScroll>
           <Navbar />
-          <main className="relative z-10 flex flex-col min-h-screen">
+          <main className="relative z-10 min-h-screen">
             {children}
           </main>
           <Footer />

@@ -19,49 +19,49 @@ export default function Experience() {
 
     if (!section) return;
 
-    const items = section.querySelectorAll(".timeline-node");
+    const ctx = gsap.context(() => {
+      const items = section.querySelectorAll(".timeline-node");
 
-    // Scroll-triggered batch reveal
-    const st = ScrollTrigger.batch(items, {
-      start: "top 85%",
-      onEnter: (batch) => {
+      // Scroll-triggered batch reveal
+      ScrollTrigger.batch(items, {
+        start: "top 85%",
+        onEnter: (batch) => {
+          gsap.fromTo(
+            batch,
+            { opacity: 0, x: -25 },
+            {
+              opacity: 1,
+              x: 0,
+              stagger: 0.15,
+              duration: 0.7,
+              ease: "power2.out",
+            }
+          );
+        },
+        once: true,
+      });
+
+      if (line) {
+        // Animate glowing connector line scale
         gsap.fromTo(
-          batch,
-          { opacity: 0, x: -25 },
+          line,
+          { scaleY: 0 },
           {
-            opacity: 1,
-            x: 0,
-            stagger: 0.15,
-            duration: 0.7,
-            ease: "power2.out",
+            scaleY: 1,
+            ease: "none",
+            transformOrigin: "top center",
+            scrollTrigger: {
+              trigger: section,
+              start: "top 75%",
+              end: "bottom 75%",
+              scrub: 1,
+            },
           }
         );
-      },
-      once: true,
-    });
+      }
+    }, sectionRef);
 
-    if (line) {
-      // Animate glowing connector line scale
-      gsap.fromTo(
-        line,
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: "none",
-          transformOrigin: "top center",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 75%",
-            end: "bottom 75%",
-            scrub: 1,
-          },
-        }
-      );
-    }
-
-    return () => {
-      st.forEach((t) => t.kill());
-    };
+    return () => ctx.revert();
   }, []);
 
   return (

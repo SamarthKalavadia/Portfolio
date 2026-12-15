@@ -61,68 +61,66 @@ export default function AutoShareShowcase({
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion) return;
 
-    const { gsap, ScrollTrigger } = getGSAP();
+    const { gsap } = getGSAP();
     const container = containerRef.current;
     const phone = phoneWrapperRef.current;
     const info = infoColRef.current;
 
     if (!container || !phone) return;
 
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: container,
-        start: "top top",
-        end: "+=220%",
-        pin: true,
-        scrub: 0.8,
-        onUpdate: (self) => {
-          const progress = self.progress;
-          if (progress < 0.33) {
-            setActiveScreenIndex(0);
-          } else if (progress < 0.68) {
-            setActiveScreenIndex(1);
-          } else {
-            setActiveScreenIndex(2);
-          }
-        },
-      },
-    });
+    let lastIdx = 0;
 
-    // Step 1: Phone enters and scales up
-    tl.fromTo(
-      phone,
-      { scale: 0.88, y: 50, opacity: 0.9 },
-      { scale: 1, y: 0, opacity: 1, ease: "power1.out", duration: 1 }
-    );
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
 
-    // Step 2: Shift phone slightly to make room for editorial information
-    if (window.innerWidth >= 1024 && info) {
-      tl.to(
-        phone,
-        { x: -30, ease: "power2.inOut", duration: 1.5 },
-        0.5
-      );
-      tl.fromTo(
-        info,
-        { opacity: 0.3, y: 20 },
-        { opacity: 1, y: 0, ease: "power2.out", duration: 1.5 },
-        0.5
-      );
-    }
+      mm.add("(min-width: 1024px) and (min-height: 680px)", () => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: container,
+            start: "top top",
+            end: "+=200%",
+            pin: true,
+            pinSpacing: true,
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const progress = self.progress;
+              const nextIdx = progress < 0.33 ? 0 : progress < 0.68 ? 1 : 2;
+              if (nextIdx !== lastIdx) {
+                lastIdx = nextIdx;
+                setActiveScreenIndex(nextIdx);
+              }
+            },
+          },
+        });
 
-    return () => {
-      tl.kill();
-      ScrollTrigger.getAll().forEach((st) => {
-        if (st.vars.trigger === container) st.kill();
+        tl.fromTo(
+          phone,
+          { scale: 0.92, y: 30, opacity: 0.9 },
+          { scale: 1, y: 0, opacity: 1, ease: "power1.out", duration: 1 }
+        );
+
+        tl.to(phone, { x: -24, ease: "power2.inOut", duration: 1.5 }, 0.5);
+
+        if (info) {
+          tl.fromTo(
+            info,
+            { opacity: 0.4, y: 16 },
+            { opacity: 1, y: 0, ease: "power2.out", duration: 1.5 },
+            0.5
+          );
+        }
       });
-    };
+    }, containerRef);
+
+    return () => ctx.revert();
   }, []);
 
   return (
     <section
       id="autoshare"
       ref={containerRef}
-      className="relative min-h-screen w-full bg-background flex items-center justify-center py-20 px-4 sm:px-8 border-t border-white/5 overflow-hidden"
+      className="relative min-h-screen w-full bg-background flex items-center justify-center py-16 lg:py-20 px-4 sm:px-8 border-t border-white/5 overflow-hidden"
     >
       {/* Background glow dedicated to AutoShare flagship */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-accent-cyan/[0.04] rounded-full blur-[160px] pointer-events-none" />
@@ -224,7 +222,7 @@ export default function AutoShareShowcase({
             </div>
 
             {/* Screen Glass Surface */}
-            <div className="relative w-full h-[640px] rounded-[38px] bg-[#0c0d12] overflow-hidden flex flex-col justify-between p-5 text-white select-none border border-white/5 font-sans">
+            <div className="relative w-full h-[560px] lg:h-[600px] xl:h-[640px] rounded-[38px] bg-[#0c0d12] overflow-hidden flex flex-col justify-between p-5 text-white select-none border border-white/5 font-sans">
               {/* Phone Status Bar */}
               <div className="flex justify-between items-center text-[10px] text-primary-muted font-mono pt-1 px-2 z-20">
                 <span>09:41</span>

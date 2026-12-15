@@ -3,13 +3,13 @@
 import { useEffect, useRef } from "react";
 import { skillsData } from "@/data/skills";
 import { getGSAP } from "@/lib/animations";
-import { Smartphone, Database, Globe, Palette, Sparkles } from "lucide-react";
+import { Smartphone, Code2, Globe, Wrench, Sparkles } from "lucide-react";
 
 const categoryIcons: Record<string, any> = {
-  "Mobile Development": Smartphone,
-  "Backend & Cloud": Database,
-  "Web Engineering": Globe,
-  "Creative & Interactive UI": Palette,
+  "Programming Languages": Code2,
+  "Mobile & Backend Development": Smartphone,
+  "Web Technologies": Globe,
+  "Developer Tools & Advanced Tech": Wrench,
 };
 
 export default function Skills() {
@@ -26,43 +26,43 @@ export default function Skills() {
 
     if (!section) return;
 
-    // Fade-in batch for skill category cards
-    const cards = section.querySelectorAll(".skill-category-card");
-    const st = ScrollTrigger.batch(cards, {
-      start: "top 85%",
-      onEnter: (batch) => {
-        gsap.fromTo(
-          batch,
-          { opacity: 0, y: 35 },
-          {
-            opacity: 1,
-            y: 0,
-            stagger: 0.1,
-            duration: 0.7,
-            ease: "power2.out",
-          }
-        );
-      },
-      once: true,
-    });
-
-    // Subtle scroll-linked scrub on the horizontal marquee ticker
-    if (marquee) {
-      gsap.to(marquee, {
-        x: -120,
-        ease: "none",
-        scrollTrigger: {
-          trigger: section,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 1.5,
+    const ctx = gsap.context(() => {
+      // Fade-in batch for skill category cards
+      const cards = section.querySelectorAll(".skill-category-card");
+      ScrollTrigger.batch(cards, {
+        start: "top 85%",
+        onEnter: (batch) => {
+          gsap.fromTo(
+            batch,
+            { opacity: 0, y: 35 },
+            {
+              opacity: 1,
+              y: 0,
+              stagger: 0.1,
+              duration: 0.7,
+              ease: "power2.out",
+            }
+          );
         },
+        once: true,
       });
-    }
 
-    return () => {
-      st.forEach((t) => t.kill());
-    };
+      // Subtle scroll-linked scrub on the horizontal marquee ticker
+      if (marquee) {
+        gsap.to(marquee, {
+          x: -120,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 1.5,
+          },
+        });
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
   }, []);
 
   return (

@@ -30,40 +30,40 @@ export default function ProjectCard({
 
     if (!card) return;
 
-    // Scroll-triggered scale & entrance
-    const st = ScrollTrigger.create({
-      trigger: card,
-      start: "top 85%",
-      end: "top 35%",
-      scrub: 0.8,
-      animation: gsap.fromTo(
-        card,
-        { scale: 0.88, opacity: 0.5, y: 50 },
-        { scale: 1, opacity: 1, y: 0, ease: "power2.out" }
-      ),
-    });
+    const ctx = gsap.context(() => {
+      // Scroll-triggered scale & entrance
+      ScrollTrigger.create({
+        trigger: card,
+        start: "top 85%",
+        end: "top 35%",
+        scrub: 0.8,
+        animation: gsap.fromTo(
+          card,
+          { scale: 0.88, opacity: 0.5, y: 50 },
+          { scale: 1, opacity: 1, y: 0, ease: "power2.out" }
+        ),
+      });
 
-    if (visual) {
-      // Subtle parallax on visual container
-      gsap.fromTo(
-        visual,
-        { y: -20 },
-        {
-          y: 20,
-          ease: "none",
-          scrollTrigger: {
-            trigger: card,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 1.5,
-          },
-        }
-      );
-    }
+      if (visual) {
+        // Subtle parallax on visual container
+        gsap.fromTo(
+          visual,
+          { y: -20 },
+          {
+            y: 20,
+            ease: "none",
+            scrollTrigger: {
+              trigger: card,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1.5,
+            },
+          }
+        );
+      }
+    }, cardRef);
 
-    return () => {
-      st.kill();
-    };
+    return () => ctx.revert();
   }, []);
 
   return (

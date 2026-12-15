@@ -26,29 +26,29 @@ export default function About() {
     const section = sectionRef.current;
     if (!section) return;
 
-    const cards = section.querySelectorAll(".about-grid-card");
+    const ctx = gsap.context(() => {
+      const cards = section.querySelectorAll(".about-grid-card");
 
-    const st = ScrollTrigger.batch(cards, {
-      start: "top 85%",
-      onEnter: (batch) => {
-        gsap.fromTo(
-          batch,
-          { opacity: 0, y: 40 },
-          {
-            opacity: 1,
-            y: 0,
-            stagger: 0.12,
-            duration: 0.8,
-            ease: "power2.out",
-          }
-        );
-      },
-      once: true,
-    });
+      ScrollTrigger.batch(cards, {
+        start: "top 85%",
+        onEnter: (batch) => {
+          gsap.fromTo(
+            batch,
+            { opacity: 0, y: 40 },
+            {
+              opacity: 1,
+              y: 0,
+              stagger: 0.12,
+              duration: 0.8,
+              ease: "power2.out",
+            }
+          );
+        },
+        once: true,
+      });
+    }, sectionRef);
 
-    return () => {
-      st.forEach((t) => t.kill());
-    };
+    return () => ctx.revert();
   }, []);
 
   return (
